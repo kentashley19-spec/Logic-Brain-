@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user profile information and game progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique ID." },
+        "email": { "type": "string", "description": "The user's email address." },
+        "displayName": { "type": "string", "description": "The user's display name." },
+        "level": { "type": "integer", "description": "Current player level." },
+        "brainPoints": { "type": "integer", "description": "Total brain points earned." },
+        "completedPuzzles": { "type": "integer", "description": "Total number of puzzles solved." },
+        "streak": { "type": "integer", "description": "Current daily streak." },
+        "hints": { "type": "integer", "description": "Remaining hints." },
+        "currentAvatarId": { "type": "string", "description": "ID of the selected avatar." },
+        "unlockedIslands": { "type": "array", "items": { "type": "string" }, "description": "List of unlocked island IDs." },
+        "unlockedAvatars": { "type": "array", "items": { "type": "string" }, "description": "List of unlocked avatar IDs." },
+        "solvedPuzzleIds": { "type": "array", "items": { "type": "string" }, "description": "List of solved puzzle IDs." },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "logic": { "type": "integer" },
+            "pattern": { "type": "integer" },
+            "speed": { "type": "integer" },
+            "strategy": { "type": "integer" }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "bgmEnabled": { "type": "boolean" },
+            "sfxEnabled": { "type": "boolean" },
+            "notificationsEnabled": { "type": "boolean" }
+          }
+        },
+        "lastUpdated": { "type": "string", "format": "date-time", "description": "Last time the profile was updated." }
+      },
+      "required": ["uid", "email", "level", "brainPoints"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collection of user profiles and their game state."
+    }
+  }
+}

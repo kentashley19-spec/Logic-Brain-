@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string (optional)
+    //   - level: number (required)
+    //   - brainPoints: number (required)
+    //   - completedPuzzles: number
+    //   - streak: number
+    //   - hints: number
+    //   - currentAvatarId: string
+    //   - unlockedIslands: list of strings
+    //   - unlockedAvatars: list of strings
+    //   - solvedPuzzleIds: list of strings
+    //   - stats: map (logic, pattern, speed, strategy)
+    //   - settings: map (bgmEnabled, sfxEnabled, notificationsEnabled)
+    //   - lastUpdated: string (ISO date)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'level', 'brainPoints']) &&
+             data.uid is string &&
+             data.email is string &&
+             data.level is number &&
+             data.brainPoints is number &&
+             data.uid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      allow delete: if false; // Users cannot delete their profiles for now
+    }
+  }
+}
